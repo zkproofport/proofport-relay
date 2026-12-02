@@ -244,6 +244,20 @@ describe('session and nonce claim: one atomic step', () => {
     expect((await postRequest(url, body)).status).toBe(409);
   });
 
+  it('a stored session keeps neither the caller IP nor the request inputs', async () => {
+    const url = await start();
+    const body = await signedBody(url);
+    const key = `session:${body.requestId}`;
+    const before = JSON.parse((await redis.get(key))!);
+    expect(before).not.toHaveProperty('ip');
+    expect((await postRequest(url, body)).status).toBe(201);
+    const after = JSON.parse((await redis.get(key))!);
+    expect(after).not.toHaveProperty('ip');
+    expect(after).not.toHaveProperty('inputs');
+    expect(after.status).toBe('claimed');
+    expect(JSON.stringify(after)).not.toContain(JSON.stringify(body.inputs));
+  });
+
   it('an unknown session is 401', async () => {
     const url = await start();
     const body = await signedBody(url);

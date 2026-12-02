@@ -390,7 +390,6 @@ export function createRelay(options: RelayOptions): Relay {
       requestId,
       challenge,
       status: 'pending',
-      ip,
       createdAt: now.toISOString(),
       expiresAt: new Date(now.getTime() + SESSION_TTL * 1000).toISOString(),
     };
@@ -634,7 +633,9 @@ export function createRelay(options: RelayOptions): Relay {
     }
     // Informational now; kept so an instance from before CLAIM_LUA, during a
     // rollout, also sees the session as used.
-    await updateSession(reqId, { status: 'claimed', circuitId, inputs });
+    // The caller's IP and the request inputs are not kept here: nothing read
+    // them back, and the privacy policy promises the relay holds neither.
+    await updateSession(reqId, { status: 'claimed', circuitId });
 
     const requestId = reqId;
     const nowMs = Date.now();

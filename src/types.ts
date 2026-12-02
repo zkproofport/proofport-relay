@@ -114,9 +114,7 @@ export interface ProofSession {
   requestId: string;
   challenge: string;
   status: 'pending' | 'claimed' | 'completed' | 'failed' | 'expired';
-  ip: string;
   circuitId?: string;
-  inputs?: Record<string, unknown>;
   createdAt: string;
   expiresAt: string;
 }
